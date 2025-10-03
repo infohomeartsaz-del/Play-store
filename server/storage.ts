@@ -29,7 +29,7 @@ if (!process.env.DATABASE_URL) {
 }
 
 const sql_client = neon(process.env.DATABASE_URL);
-const db = drizzle({ client: sql_client });
+const db = drizzle(sql_client);
 
 export interface IStorage {
   // User management
