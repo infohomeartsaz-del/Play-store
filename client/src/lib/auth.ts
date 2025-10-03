@@ -1,3 +1,16 @@
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (config: any) => void;
+          prompt: () => void;
+        };
+      };
+    };
+  }
+}
+
 export const getAuthToken = (): string | null => {
   return localStorage.getItem('auth_token');
 };
