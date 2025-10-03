@@ -52,8 +52,8 @@ export default function SuccessBoard() {
     refetchInterval: 60000, // Refresh every minute
   });
 
-  const successfulPredictions: SuccessfulPrediction[] = data?.predictions || [];
-  const accuracy: AccuracyData = data?.accuracy || { total: 0, correct: 0, accuracy: 0 };
+  const successfulPredictions: SuccessfulPrediction[] = (data as { predictions?: SuccessfulPrediction[], accuracy?: AccuracyData })?.predictions || [];
+  const accuracy: AccuracyData = (data as { predictions?: SuccessfulPrediction[], accuracy?: AccuracyData })?.accuracy || { total: 0, correct: 0, accuracy: 0 };
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);

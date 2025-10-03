@@ -27,7 +27,7 @@ export const isAuthenticated = (): boolean => {
   return !!getAuthToken();
 };
 
-export const getAuthHeaders = () => {
+export const getAuthHeaders = (): HeadersInit => {
   const token = getAuthToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };

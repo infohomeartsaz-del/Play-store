@@ -167,7 +167,7 @@ export function useAuth() {
     }
   };
 
-  const isPremium = auth.subscription && auth.subscription.plan !== 'free' && auth.subscription.status === 'active';
+  const isPremium = !!(auth.subscription && auth.subscription.plan !== 'free' && auth.subscription.status === 'active');
 
   return {
     ...auth,

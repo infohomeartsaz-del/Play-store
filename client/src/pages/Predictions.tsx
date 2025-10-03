@@ -49,14 +49,14 @@ export default function Predictions() {
   // Fetch premium predictions (only for premium users)
   const { data: premiumPredictionsData, isLoading: premiumLoading } = useQuery({
     queryKey: ['/api/predictions/premium'],
-    enabled: !!user && isPremium,
+    enabled: !!user && !!isPremium,
     refetchInterval: 15000, // Refetch every 15 seconds for premium users
   });
 
   // Fetch live matches for premium users
   const { data: liveMatchesData } = useQuery({
     queryKey: ['/api/matches/live'],
-    enabled: isPremium,
+    enabled: !!isPremium,
     refetchInterval: 15000, // Update every 15 seconds
   });
 
@@ -94,12 +94,12 @@ export default function Predictions() {
     accessPredictionMutation.mutate(predictionId);
   };
 
-  const freePrediction = freePredictionData?.prediction;
-  const premiumPredictions = premiumPredictionsData?.predictions || [];
-  const liveMatches = liveMatchesData?.matches || [];
+  const freePrediction = (freePredictionData as { prediction?: Prediction })?.prediction;
+  const premiumPredictions = (premiumPredictionsData as { predictions?: Prediction[] })?.predictions || [];
+  const liveMatches = (liveMatchesData as { matches?: any[] })?.matches || [];
 
   const dailyUsageLeft = 1 - (stats?.dailyUsage || 0);
-  const canAccessFree = user && dailyUsageLeft > 0;
+  const canAccessFree: boolean = !!(user && dailyUsageLeft > 0);
 
   return (
     <div className="min-h-screen py-16 bg-gradient-to-b from-background to-card/30" data-testid="predictions-page">
