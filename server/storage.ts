@@ -1,4 +1,4 @@
-import { drizzle } from "drizzle-orm/neon-serverless";
+import { drizzle } from "drizzle-orm/neon-http";
 import { neon } from "@neondatabase/serverless";
 import { eq, desc, and, gte, sql, count } from "drizzle-orm";
 import { 
@@ -29,7 +29,7 @@ if (!process.env.DATABASE_URL) {
 }
 
 const sql_client = neon(process.env.DATABASE_URL);
-const db = drizzle(sql_client);
+const db = drizzle({ client: sql_client });
 
 export interface IStorage {
   // User management
