@@ -29,7 +29,7 @@ if (!process.env.DATABASE_URL) {
 }
 
 const sql_client = neon(process.env.DATABASE_URL);
-const db = drizzle(sql_client);
+const db = drizzle({ client: sql_client });
 
 export interface IStorage {
   // User management
@@ -107,8 +107,15 @@ export class DatabaseStorage implements IStorage {
     
     const user: User = {
       id,
-      ...insertUser,
+      email: insertUser.email,
       password: hashedPassword,
+      firstName: insertUser.firstName ?? null,
+      lastName: insertUser.lastName ?? null,
+      phone: insertUser.phone ?? null,
+      country: insertUser.country ?? null,
+      city: insertUser.city ?? null,
+      googleId: insertUser.googleId ?? null,
+      emailVerified: insertUser.emailVerified ?? null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -143,7 +150,12 @@ export class DatabaseStorage implements IStorage {
     const id = randomUUID();
     const newSubscription: Subscription = {
       id,
-      ...subscription,
+      userId: subscription.userId,
+      plan: subscription.plan ?? "free",
+      status: subscription.status ?? "active",
+      paypalSubscriptionId: subscription.paypalSubscriptionId ?? null,
+      currentPeriodStart: subscription.currentPeriodStart ?? null,
+      currentPeriodEnd: subscription.currentPeriodEnd ?? null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -179,7 +191,17 @@ export class DatabaseStorage implements IStorage {
     const id = randomUUID();
     const newMatch: Match = {
       id,
-      ...match,
+      apiMatchId: match.apiMatchId ?? null,
+      homeTeam: match.homeTeam,
+      awayTeam: match.awayTeam,
+      homeScore: match.homeScore ?? null,
+      awayScore: match.awayScore ?? null,
+      league: match.league,
+      matchDate: match.matchDate,
+      status: match.status ?? null,
+      stadium: match.stadium ?? null,
+      season: match.season ?? null,
+      round: match.round ?? null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -203,7 +225,7 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(matches)
       .where(and(
         gte(matches.matchDate, today),
-        gte(tomorrow, matches.matchDate)
+        sql`${matches.matchDate} < ${tomorrow}`
       ))
       .orderBy(matches.matchDate);
   }
@@ -236,7 +258,16 @@ export class DatabaseStorage implements IStorage {
     const id = randomUUID();
     const newPrediction: Prediction = {
       id,
-      ...prediction,
+      matchId: prediction.matchId,
+      prediction: prediction.prediction,
+      confidence: prediction.confidence,
+      homeWinProbability: prediction.homeWinProbability,
+      drawProbability: prediction.drawProbability,
+      awayWinProbability: prediction.awayWinProbability,
+      analysis: prediction.analysis,
+      detailedAnalysis: prediction.detailedAnalysis ?? null,
+      status: prediction.status ?? null,
+      isPremium: prediction.isPremium ?? null,
       createdAt: new Date(),
     };
     
@@ -336,7 +367,9 @@ export class DatabaseStorage implements IStorage {
     const id = randomUUID();
     const newDailyLimit: DailyLimit = {
       id,
-      ...dailyLimit,
+      userId: dailyLimit.userId,
+      date: dailyLimit.date,
+      predictionsUsed: dailyLimit.predictionsUsed ?? null,
       createdAt: new Date(),
     };
     
